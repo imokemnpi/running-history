@@ -2,15 +2,16 @@
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
 <title>FX Analyzer | AIトレード</title>
 <style>body{margin:0;padding:32px 20px;background:#0d1420;color:#edf2f9;font:16px/1.7 system-ui,sans-serif}main{max-width:640px;margin:auto}a{display:block;padding:14px 16px;margin:10px 0;border:1px solid #253347;border-radius:10px;background:#121c2b;color:#65e2c0;text-decoration:none}p{color:#a3b0c4}</style></head>
-<body><main><h1>AIトレードの記録</h1><p>Claude と Codex が MT4 のデモ口座で並んで売買している記録です。個人の実験で、投資の助言ではありません。</p><div id="weeks"><p>読み込み中…</p></div></main>
+<body><main><h1>AIトレードの記録</h1><p>AI が MT4 のデモ口座で売買している記録です。個人の実験で、投資の助言ではありません。</p><div id="weeks"><p>読み込み中…</p></div></main>
 <script>
 // The list comes from the repository itself, so a new week needs no change here.
 fetch("https://api.github.com/repos/imokemnpi/running-history/contents/").then(r => r.ok ? r.json() : Promise.reject(r.status)).then(files => {
-  const weeks = files.map(f => f.name).filter(n => /^FX-AiTrade-\d{4}-\d{4}-\d{4}\.HTML$/.test(n)).sort().reverse();
+  const key = n => n.match(/\d{4}-\d{4}-\d{4}/)[0] + (n.startsWith("FX-Trade") ? "b" : "a");  // the newer system first
+  const weeks = files.map(f => f.name).filter(n => /^FX-(AiTrade|Trade)-\d{4}-\d{4}-\d{4}\.HTML$/.test(n)).sort((a, b) => key(b).localeCompare(key(a)));
   const box = document.getElementById("weeks"); box.textContent = "";
   for (const name of weeks) {
     const [, y, a, b] = name.match(/(\d{4})-(\d{4})-(\d{4})/), d = s => Number(s.slice(0, 2)) + "/" + Number(s.slice(2));
-    const link = document.createElement("a"); link.href = name; link.textContent = `${y}年 ${d(a)}〜${d(b)}`; box.append(link);
+    const link = document.createElement("a"); link.href = name; link.textContent = `${y}年 ${d(a)}〜${d(b)}` + (name.startsWith("FX-Trade") ? "" : "（前の仕組み）"); box.append(link);
   }
 }).catch(() => { document.getElementById("weeks").innerHTML = "<p>一覧を読み込めませんでした。少し待ってから開き直してください。</p>"; });
 </script></body></html>
